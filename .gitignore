@@ -19,3 +19,10 @@ dist
 # Contact sheets and WAV previews written by tools/, to review the art and sounds
 tools/sheets/
 tools/sounds/
+
+# Kept out of the public repository by BUSY Bar Emulator
+.busy/
+submission/
+._*
+Thumbs.db
+desktop.ini
