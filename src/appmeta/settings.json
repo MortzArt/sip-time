@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "ready_min": {
+      "type": "integer",
+      "label": "Nice to drink after (min)",
+      "description": "Minutes after pouring until it's cool enough to enjoy. 0: right away.",
+      "default": 5,
+      "min": 0,
+      "max": 60
+    },
+    "cold_min": {
+      "type": "integer",
+      "label": "Cold after (min)",
+      "description": "Minutes after pouring until it's no longer warm.",
+      "default": 25,
+      "min": 2,
+      "max": 180
+    },
+    "warn_min": {
+      "type": "integer",
+      "label": "Warn before cold (min)",
+      "description": "How long before it goes cold the bar tells you to drink it.",
+      "default": 3,
+      "min": 1,
+      "max": 30
+    },
+    "sound": {
+      "type": "boolean",
+      "label": "Sounds",
+      "description": "A chime when it's nice to drink, and an alert before it goes cold.",
+      "default": true
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "category": "productivity",
+  "short_description": "Drink your tea or coffee while it's still warm",
+  "description": "Pour a cup, press Start, and get back to work. Sip Time watches your drink cool: too hot, then the golden time to enjoy it, with a chime, then an alert a few minutes before it goes cold. The mug's steam shows the state at a glance, and the back display shows the time left and the cup's whole timeline. Set the minutes and turn the sounds off in the settings.",
+  "changelog": "First release.",
+  "screenshots": [
+    "screenshots/front-1.png",
+    "screenshots/front-2.png",
+    "screenshots/front-3.png",
+    "screenshots/front-4.png"
+  ],
+  "back_screenshots": [
+    "screenshots/back-1.png",
+    "screenshots/back-2.png"
+  ]
+}
