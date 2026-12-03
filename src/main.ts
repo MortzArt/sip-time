@@ -24,7 +24,7 @@ const NOTE_MS = 6000;
 type Note = { top: string; bottom: string; color: string };
 type Verdict = "hot" | "good" | "cold";
 
-/** Ten each, picked at random: drunk while still too hot, in the golden time (or its last minutes), or cold. */
+/** Twenty-five each, picked at random: drunk while still too hot, in the golden time (or its last minutes), or cold. */
 const NOTES: Record<Verdict, [string, string][]> = {
   hot: [
     ["You OK??", "TONGUE OK?"],
@@ -37,6 +37,21 @@ const NOTES: Record<Verdict, [string, string][]> = {
     ["Ow ow ow", "BLOW FIRST"],
     ["Too eager", "SIP SLOWER"],
     ["Hot take", "TOO SOON"],
+    ["Volcano", "MOUTH LAVA"],
+    ["Steamy!", "EASY TIGER"],
+    ["Hero?", "BOLD MOVE"],
+    ["Blazing", "CALM DOWN"],
+    ["Sizzle", "TASTEBUDS?"],
+    ["Rookie", "BLOW ON IT"],
+    ["Whoa!", "SLOW DOWN"],
+    ["Molten", "PATIENCE.."],
+    ["YOLO sip", "NO REGRETS"],
+    ["Feisty", "HOT HEAD"],
+    ["Ember", "TOO WARM"],
+    ["Inferno", "TOO EARLY"],
+    ["Spicy!", "NOT YET"],
+    ["Hot mess", "TRY LATER"],
+    ["Bold.", "VERY BOLD"],
   ],
   good: [
     ["Chef kiss", "PERFECTION"],
@@ -49,6 +64,21 @@ const NOTES: Record<Verdict, [string, string][]> = {
     ["10/10", "WOULD SIP"],
     ["Zen mode", "CALM SIPS"],
     ["Cheers!", "WELL TIMED"],
+    ["Sublime", "SIP WIN"],
+    ["Golden", "MOMENT"],
+    ["Pro move", "TEA MASTER"],
+    ["Heaven", "WARM HUG"],
+    ["Flawless", "NO NOTES"],
+    ["Classy", "PINKY UP"],
+    ["Mmm...", "SO GOOD"],
+    ["Peak sip", "NAILED IT"],
+    ["Vibes", "IMMACULATE"],
+    ["On point", "SWEET SPOT"],
+    ["Crushed", "EASY WIN"],
+    ["Iconic", "CERTIFIED"],
+    ["Elite", "SIP LEVEL"],
+    ["Champion", "OF SIPS"],
+    ["Divine", "JUST WOW"],
   ],
   cold: [
     ["Brrr...", "ICED TEA?"],
@@ -61,6 +91,21 @@ const NOTES: Record<Verdict, [string, string][]> = {
     ["Cold one", "CHEERS?"],
     ["Ghosted", "SAD MUG"],
     ["Next cup", "BE QUICKER"],
+    ["Arctic", "POLAR SIP"],
+    ["Ice cold", "MY BAD?"],
+    ["Yikes", "SO COLD"],
+    ["Tundra", "WHERE R U?"],
+    ["Left out", "POOR TEA"],
+    ["Snowed", "SNOWED IN"],
+    ["Glacier", "SLOW PACE"],
+    ["Lukewarm", "AT BEST"],
+    ["Shiver", "BRRRRRR"],
+    ["Cool...", "TOO COOL"],
+    ["Polar", "BEAR SIP"],
+    ["Forgot?", "IT HAPPENS"],
+    ["Titanic", "SANK IT"],
+    ["Late sip", "SO LATE"],
+    ["Freezer", "WARM IT UP"],
   ],
 };
 
