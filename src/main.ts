@@ -330,7 +330,7 @@ function back(v: View): Element[] {
     out.push(countdown(`b_left_${due.word}`, due.at, WHITE, R, 20, on));
     out.push(text("b_hint", due.word === "LEFT" ? "TO DRINK IT" : "TILL IT'S NICE", "tiny", GRAY, R + (due.at - v.now >= 60 * MINUTE ? 36 : 26), 21, on));
   } else {
-    out.push(text("b_hint", "Gone cold. Drank it? START", "tiny", GRAY, R, 21, on));
+    out.push(text("b_hint", "Gone cold. Drank it?", "tiny", GRAY, R, 21, on));
   }
   const ago = Math.floor((v.now - cup.pouredAt) / MINUTE);
   out.push(text("b_ago", ago < 1 ? "Poured just now" : `Poured ${ago} min ago`, "tiny", GRAY, R, 31, on));
