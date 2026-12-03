@@ -17,6 +17,52 @@ const TICK_MS = 15000;
 /** A cup left cold this long after it went cold is put away. */
 const FORGET_MS = 3 * 60 * MINUTE;
 const CUP_KEY = "cup";
+/** How long the message after the last sip stays before the app waits for the next cup. */
+const NOTE_MS = 6000;
+
+/** What the bar says when the drink is finished: a big word (up to 9 letters) and a small line (up to 10). */
+type Note = { top: string; bottom: string; color: string };
+type Verdict = "hot" | "good" | "cold";
+
+/** Ten each, picked at random: drunk while still too hot, in the golden time (or its last minutes), or cold. */
+const NOTES: Record<Verdict, [string, string][]> = {
+  hot: [
+    ["You OK??", "TONGUE OK?"],
+    ["Lava sip", "BRAVE SOUL"],
+    ["Ouch...", "WORTH IT?"],
+    ["Dragon!", "FIRE MODE"],
+    ["Speedrun", "NEW RECORD"],
+    ["Scorched", "RIP TASTE"],
+    ["No chill", "LITERALLY"],
+    ["Ow ow ow", "BLOW FIRST"],
+    ["Too eager", "SIP SLOWER"],
+    ["Hot take", "TOO SOON"],
+  ],
+  good: [
+    ["Chef kiss", "PERFECTION"],
+    ["Bliss.", "PURE JOY"],
+    ["Nailed it", "GOLDEN SIP"],
+    ["Ahh...", "JUST RIGHT"],
+    ["Legend", "TOP TIMING"],
+    ["So cozy", "WARM VIBES"],
+    ["Smooth", "LIKE JAZZ"],
+    ["10/10", "WOULD SIP"],
+    ["Zen mode", "CALM SIPS"],
+    ["Cheers!", "WELL TIMED"],
+  ],
+  cold: [
+    ["Brrr...", "ICED TEA?"],
+    ["RIP tea", "GONE COLD"],
+    ["Frozen", "LET IT GO"],
+    ["Ice age", "WAS WARM.."],
+    ["Too late", "COLD BREW?"],
+    ["Oops", "FORGOT ME?"],
+    ["Chilly", "MICROWAVE?"],
+    ["Cold one", "CHEERS?"],
+    ["Ghosted", "SAD MUG"],
+    ["Next cup", "BE QUICKER"],
+  ],
+};
 
 /** The app's own sounds (tools/make_sounds.py). */
 const SOUND = { ready: "sounds/sip_ready.snd", hurry: "sounds/sip_hurry.snd" };
@@ -176,7 +222,7 @@ const countdown = (id: string, at: number, color: string, x: number, y: number, 
   ...extra,
 });
 
-type View = { phase: Phase; cup: Cup | null; now: number; settings: Settings; pouring: boolean; done: boolean };
+type View = { phase: Phase; cup: Cup | null; now: number; settings: Settings; pouring: boolean; done: boolean; note: Note | null };
 
 /** Which part of animations/mug.anim plays now. */
 function mugSection(v: View): { section: string; loop: boolean } {
@@ -201,7 +247,7 @@ function front(v: View): Element[] {
   // A drawn animation keeps playing what it started with, so a new section gets a new id: the old mug is cleared, the new one starts.
   const motion = mugSection(v);
   const mug: Element = { id: `mug_${motion.section}`, type: "animation", path: "animations/mug.anim", ...motion, x: 0, y: 0 };
-  if (v.done) return [mug, text("word", "Enjoy!", "bold", LOOK.golden.color, X, -2)];
+  if (v.note) return [mug, text("word", v.note.top, "bold", v.note.color, X, -2), text("hint", v.note.bottom, "tiny", GRAY, X, 10)];
   const look = LOOK[v.phase];
   const out: Element[] = [mug, text("word", look.word, "bold", look.color, X, -2)];
   const due = deadline(v);
@@ -210,7 +256,7 @@ function front(v: View): Element[] {
     // The countdown grows an hours field ("1:05:00") while an hour or more is left.
     out.push(text("hint", due.word, "tiny", GRAY, X + (due.at - v.now >= 60 * MINUTE ? 35 : 25), 10));
   } else {
-    out.push(text("hint", v.phase === "cold" ? "NEW CUP?" : "PRESS START", "tiny", GRAY, X, 10));
+    out.push(text("hint", v.phase === "cold" ? "DRANK IT?" : "PRESS START", "tiny", GRAY, X, 10));
   }
   return out;
 }
@@ -218,13 +264,15 @@ function front(v: View): Element[] {
 /** Back display, 160x80 in gray (the right 12 px are the firmware's status bar): the big mug and the cup's timeline. */
 function back(v: View): Element[] {
   const on = { display: "back" };
-  const phase = v.done ? "idle" : v.phase;
+  const phase = v.note ? "idle" : v.phase;
   const R = 66;
   const out: Element[] = [{ id: "b_mug", type: "image", path: `images/back_${phase}.png`, x: 33, y: 40, align: "center", display: "back" }];
 
-  if (!v.cup || v.done) {
-    out.push(text("b_title", v.done ? "Enjoy!" : "Sip Time", "bold", WHITE, R, 4, on));
-    const lines = ["Pour a hot drink,", "then press START.", "", `Best after ${v.settings.ready} min,`, `cold after ${v.settings.cold} min.`];
+  if (!v.cup || v.note) {
+    out.push(text("b_title", v.note ? v.note.top : "Sip Time", "bold", WHITE, R, 4, on));
+    const lines = v.note
+      ? [v.note.bottom, "", "Next cup?", "Press START", "when you pour."]
+      : ["Pour a hot drink,", "then press START.", "", `Best after ${v.settings.ready} min,`, `cold after ${v.settings.cold} min.`];
     lines.forEach((line, i) => out.push(text(`b_line${i}`, line, "tiny", i < 2 ? WHITE : GRAY, R, 22 + i * 8, on)));
     return out;
   }
@@ -237,7 +285,7 @@ function back(v: View): Element[] {
     out.push(countdown(`b_left_${due.word}`, due.at, WHITE, R, 20, on));
     out.push(text("b_hint", due.word === "LEFT" ? "TO DRINK IT" : "TILL IT'S NICE", "tiny", GRAY, R + (due.at - v.now >= 60 * MINUTE ? 36 : 26), 21, on));
   } else {
-    out.push(text("b_hint", "Gone cold. START: new cup", "tiny", GRAY, R, 21, on));
+    out.push(text("b_hint", "Gone cold. Drank it? START", "tiny", GRAY, R, 21, on));
   }
   const ago = Math.floor((v.now - cup.pouredAt) / MINUTE);
   out.push(text("b_ago", ago < 1 ? "Poured just now" : `Poured ${ago} min ago`, "tiny", GRAY, R, 31, on));
@@ -281,6 +329,10 @@ function main(): void {
   let shownPhase: Phase = "idle";
   let pouring = false;
   let done = false;
+  let note: Note | null = null;
+  let noteTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The note shown last, so the same one doesn't come twice in a row. */
+  let lastNote = "";
   let ready = false;
   let stopped = false;
   let tick: ReturnType<typeof setTimeout> | undefined;
@@ -295,7 +347,7 @@ function main(): void {
   function render(led?: string): void {
     if (stopped || !ready) return;
     const now = Date.now();
-    const view: View = { phase: phaseAt(cup, now), cup, now, settings, pouring, done };
+    const view: View = { phase: phaseAt(cup, now), cup, now, settings, pouring, done, note };
     void screen.show([...front(view), ...back(view)], led);
   }
 
@@ -338,6 +390,9 @@ function main(): void {
     cup = cupFrom(pouredAt, settings);
     localStorage.setItem(CUP_KEY, String(pouredAt));
     done = false;
+    note = null;
+    if (noteTimer !== undefined) clearTimeout(noteTimer);
+    noteTimer = undefined;
     // A new cup starts watching from now: its first change of phase is live.
     shownPhase = phaseAt(cup, pouredAt);
     console.log(`${APP}: poured, best from +${settings.ready} min, cold at +${settings.cold} min`);
@@ -346,8 +401,21 @@ function main(): void {
     update();
   }
 
-  /** The drink is finished (or the cup put away): the mug takes its last sip, then waits for the next cup. */
+  /** The drink is finished: the mug takes its last sip and the bar says how it went, then waits for the next cup. */
   function finish(): void {
+    const phase = phaseAt(cup, Date.now());
+    const verdict: Verdict = phase === "hot" ? "hot" : phase === "cold" ? "cold" : "good";
+    const pool = NOTES[verdict].filter(([top]) => top !== lastNote);
+    const [top, bottom] = pool[Math.floor(Math.random() * pool.length)]!;
+    lastNote = top;
+    note = { top, bottom, color: LOOK[verdict === "good" ? "golden" : verdict].color };
+    console.log(`${APP}: drunk ${verdict}: ${top}`);
+    if (noteTimer !== undefined) clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => {
+      noteTimer = undefined;
+      note = null;
+      render();
+    }, NOTE_MS);
     putAway();
     oneShot("done");
     update();
@@ -379,15 +447,15 @@ function main(): void {
     stopped = true;
     if (tick !== undefined) clearTimeout(tick);
     if (motionTimer !== undefined) clearTimeout(motionTimer);
+    if (noteTimer !== undefined) clearTimeout(noteTimer);
     // The handler calling quit() is the last handle: detach it once that callback has returned.
     setTimeout(unbind, 0);
   }
 
   const unbind = listen("input", (event) => {
     if (stopped || !ready || event.action !== "short") return;
-    if (event.key === "start") {
-      pour();
-    } else if (event.key === "ok") {
+    // Start (or the wheel's press): the first press is "poured", the second "drunk".
+    if (event.key === "start" || event.key === "ok") {
       if (cup) finish();
       else pour();
     } else if (event.key === "back") {

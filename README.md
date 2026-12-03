@@ -13,9 +13,10 @@ Never forget your tea again. Pour a cup, press Start, and Sip Time watches it co
 
 ## How to use
 
-- **Start**: New cup: press it when you pour
-- **Wheel press**: Finished the drink (or pour, with no cup on)
+- **Start** (or the wheel's press): press it when you pour, and again when you've drunk it
 - **Back**: Quits; the cup carries on when you open the app again
+
+When you've drunk it, the bar tells you how you did: a random line from ten for each case, whether you braved it too hot ("Lava sip"), caught the golden time ("Chef kiss") or let it go cold ("RIP tea").
 
 The front display shows the state and a countdown: WAIT until it's nice, then the time LEFT to drink it. A chime sounds when the golden time starts, an alert (and the LED) a few minutes before the drink goes cold. The back display shows the time left and the cup's timeline, too hot to cold, with a marker for now. Sip Time alerts you while it's open on the bar. The mug's motion is drawn by tools/make_art.py and packed with the BUSY Bar firmware's seq2anim encoder; the sounds are made by tools/make_sounds.py.
 
