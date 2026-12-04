@@ -28,6 +28,17 @@ Change them in the BUSY Bar's local web interface.
 - **Cold after (min)**: Minutes after pouring until it's no longer warm. Default: 25.
 - **Warn before cold (min)**: How long before it goes cold the bar tells you to drink it. Default: 3.
 - **Sounds**: A chime when it's nice to drink, and an alert before it goes cold. Default: on.
+- **Phone notifications (ntfy topic)**: Optional; see below. Default: empty (none).
+
+## Notifications on your phone
+
+Sip Time can also tell your phone, so you hear about your drink even when you've walked away from your desk. It uses [ntfy](https://ntfy.sh), a free notification service that needs no account.
+
+1. Install the free **ntfy** app on your phone (App Store or Google Play).
+2. In the app, tap **+** and subscribe to a topic. Pick a name nobody would guess, like `sip-kettle-7q2x9`: anyone who knows the name can read the topic.
+3. On the BUSY Bar's settings page for Sip Time, enter the same name under **Phone notifications (ntfy topic)**. Letters, digits, `-` and `_` only.
+
+You then get "Your drink is just right now." when the golden time starts, and "Drink it! It goes cold in N min." (high priority) before it goes cold. The BUSY Bar sends them over its Wi-Fi, while Sip Time is open on the bar. Nothing else is sent: only these two messages, to your topic on ntfy.sh.
 
 ## Build and install
 

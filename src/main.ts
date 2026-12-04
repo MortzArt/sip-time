@@ -126,7 +126,7 @@ const LOOK: Record<Phase, { word: string; color: string; led?: string }> = {
   cold: { word: "Cold", color: "#6EC6FFFF", led: "#2E8BFFFF" },
 };
 
-type Settings = { ready: number; warn: number; cold: number; sound: boolean };
+type Settings = { ready: number; warn: number; cold: number; sound: boolean; topic: string };
 
 /** The settings, made consistent: drinkable before it's cold, and the warning inside the golden time. */
 function readSettings(values: SettingsValues | null): Settings {
@@ -137,7 +137,9 @@ function readSettings(values: SettingsValues | null): Settings {
   const ready = int(values?.ready_min, 5, 0, 60);
   const cold = Math.max(ready + 1, int(values?.cold_min, 25, 2, 180));
   const warn = Math.min(cold - ready, int(values?.warn_min, 3, 1, 30));
-  return { ready, warn, cold, sound: values?.sound !== false };
+  // An ntfy topic is letters, digits, - and _; anything else turns the notifications off rather than going somewhere odd.
+  const topic = typeof values?.phone_topic === "string" ? values.phone_topic.trim() : "";
+  return { ready, warn, cold, sound: values?.sound !== false, topic: /^[A-Za-z0-9_-]{1,64}$/.test(topic) ? topic : "" };
 }
 
 type Cup = { readyAt: number; hurryAt: number; coldAt: number; pouredAt: number };
@@ -389,6 +391,28 @@ function main(): void {
     if (settings.sound) void device.AudioPlay({ application_name: APP, path } as never).catch(report);
   }
 
+  /**
+   * A notification on the phone through ntfy.sh, if a topic is set: the two moments worth knowing away from the desk.
+   * It carries only these words. Best effort: a failure is logged and the cup goes on.
+   */
+  function notifyPhone(phase: Phase): void {
+    if (!settings.topic || (phase !== "golden" && phase !== "hurry")) return;
+    const [title, message] =
+      phase === "golden"
+        ? ["Sip time", "Your drink is just right now."]
+        : ["Drink it!", `It goes cold in ${settings.warn} min.`];
+    void fetch(`https://ntfy.sh/${settings.topic}`, {
+      method: "POST",
+      headers: { Title: title, Tags: phase === "golden" ? "coffee" : "hourglass", Priority: phase === "hurry" ? "high" : "default" },
+      body: message,
+    })
+      .then((res) => {
+        if (!res.ok) console.error(`${APP}: phone notification: ntfy answered ${res.status}`);
+        else console.log(`${APP}: phone notified (${phase})`);
+      })
+      .catch((err: unknown) => console.error(`${APP}: phone notification: ${errorText(err)}`));
+  }
+
   function render(led?: string): void {
     if (stopped || !ready) return;
     const now = Date.now();
@@ -410,6 +434,7 @@ function main(): void {
         led = LOOK[phase].led;
         if (phase === "golden") play(SOUND.ready);
         if (phase === "hurry") play(SOUND.hurry);
+        notifyPhone(phase);
         console.log(`${APP}: ${phase}`);
       }
     }
@@ -442,7 +467,10 @@ function main(): void {
     shownPhase = phaseAt(cup, pouredAt);
     console.log(`${APP}: poured, best from +${settings.ready} min, cold at +${settings.cold} min`);
     oneShot("pour");
-    if (shownPhase === "golden") play(SOUND.ready);
+    if (shownPhase === "golden") {
+      play(SOUND.ready);
+      notifyPhone("golden");
+    }
     update();
   }
 

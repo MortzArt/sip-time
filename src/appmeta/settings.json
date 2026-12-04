@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "version": 1,
+  "version": 2,
   "fields": {
     "ready_min": {
       "type": "integer",
@@ -31,6 +31,13 @@
       "label": "Sounds",
       "description": "A chime when it's nice to drink, and an alert before it goes cold.",
       "default": true
+    },
+    "phone_topic": {
+      "type": "string",
+      "label": "Phone notifications (ntfy topic)",
+      "description": "Optional. Get a notification on your phone when your drink is ready and before it goes cold, even away from your desk: install the free ntfy app, subscribe to a topic with a hard-to-guess name, and enter the same name here. Leave empty for none. Works over Wi-Fi while Sip Time is open.",
+      "default": "",
+      "max_length": 64
     }
   }
 }
